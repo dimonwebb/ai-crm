@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8189:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker:
+    build: .
+    env_file:
+      - .env
+    command: ["python", "-m", "app.workers.kafka_consumer"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  poller:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - CRM_PG_HOST=host.docker.internal
+      - CRM_PG_PORT=5434
+    command: ["python", "-m", "app.workers.db_poller"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+# В вашем случае Redis и Qdrant локальные,
+# поэтому в compose поднимаются только app + worker + poller.
